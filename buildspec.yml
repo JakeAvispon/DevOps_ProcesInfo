@@ -1,0 +1,24 @@
+version: 0.2
+
+phases:
+  build:
+    commands:
+      - echo "Iniciando Sistema AWS Pokedex..."
+      - docker build -t pokedex-core .
+      
+      - echo "Filtrando Pokémon tipo Dragón..."
+      - docker run --name run-dragon pokedex-core python procesador.py pokemon.json "Dragón" "V1.0-PKMN"
+      
+      - echo "Filtrando Pokémon tipo Hada..."
+      - docker run --name run-hada pokedex-core python procesador.py pokemon.json "Hada" "V1.0-PKMN"
+      
+      - echo "Extrayendo reportes generados..."
+      - docker cp run-dragon:/app/reporte_tipo_dragón.csv .
+      - docker cp run-hada:/app/reporte_tipo_hada.csv .
+      - docker cp run-hada:/app/backup.log .
+
+artifacts:
+  files:
+    - backup.log
+    - reporte_tipo_dragón.csv
+    - reporte_tipo_hada.csv
